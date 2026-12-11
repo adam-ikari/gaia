@@ -173,7 +173,7 @@ git push origin v0.7.10
 ```
 
 第 4 步之后:`release.yml` 只在应用仓库建 release,不再同步到公开站点。
-**站点从 2026-10-23 起只发测试版 β 与开发版 dev**,正式版不占站点位置 ——
+**站点从 2026-10-23 起只发测试版 Beta 与开发版 dev**,正式版不占站点位置 ——
 原来的 `publish-site` job 与 `sync-apk-to-site.sh` 已删除。
 
 ### 为什么 tag 是「发布动作」

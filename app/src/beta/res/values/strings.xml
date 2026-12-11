@@ -7,5 +7,5 @@
       而用户判断「我现在用的是哪个」的地方是**桌面图标**与**输入法列表**。
       两处都只显示 app_label,所以标签是唯一可靠的区分手段。
     -->
-    <string name="app_name">盖亚输入法 β</string>
+    <string name="app_name">盖亚输入法 Beta</string>
 </resources>

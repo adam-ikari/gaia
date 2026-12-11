@@ -25,10 +25,10 @@ npm run preview  # 预览构建结果
 docs/
   .vitepress/
     config.mts            站点配置（base 由 publish-site.sh 按当前仓名注入 SITE_BASE）
-    download.ts           两条渠道（β / dev）的链接与文件名 —— 唯一来源
+    download.ts           两条渠道（Beta / dev）的链接与文件名 —— 唯一来源
     theme/index.ts        扩展默认主题，注册全局组件
     theme/layouts/Home.vue 自定义首页布局（内容全部来自 index.md）
-    theme/components/     Downloads（β / dev 两个按钮）/ VerifyLine
+    theme/components/     Downloads（Beta / dev 两个按钮）/ VerifyLine
     styles/               apple / home / responsive 三个样式表
   index.md                首页（hero + 各 band）
   public/.nojekyll        跳过 Pages 的 Jekyll 处理
@@ -93,12 +93,12 @@ tools/release/publish-site.sh --skip-fetch # 不联网的 HTML 冒烟构建（�
 为什么本机发不了：开发机到 GitHub 的上传**单个请求持续 ~20 秒就被 408 掐断**
 （实测 12MB 失败、2MB 通过），而两条渠道的包合计 ~355MB，git 也无法续传。
 搬到 runner 之后，包的走法是 release 资产 → runner → Pages artifact，**全程不进 git**：
-GitHub 对单个文件有 100.00MB 的服务端硬上限，带离线语音模型的包（β 172.98MB /
+GitHub 对单个文件有 100.00MB 的服务端硬上限，带离线语音模型的包（Beta 172.98MB /
 dev 182.34MB）在任何机器上都推不进去。
 
 判据是**公开站点上那份与本次产物逐字节一致**，不是「run 绿了」。
 `upload-pages-artifact`、`deploy-pages`、线上生效是三件事，中间还有 CDN 缓存，
 所以 `--verify` 轮询到字节对上为止，对不上就非零退出。
 
-站点只发两条渠道：**测试版 β（主下载）** 与 **开发版 dev（可选）**。
-β 取不到就不发布（首页按钮会 404）；dev 取不到只让按钮不渲染，不阻断发布。
+站点只发两条渠道：**测试版 Beta（主下载）** 与 **开发版 dev（可选）**。
+Beta 取不到就不发布（首页按钮会 404）；dev 取不到只让按钮不渲染，不阻断发布。

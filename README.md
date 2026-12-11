@@ -96,12 +96,12 @@
 - **Release**(`.github/workflows/release.yml`):推送 `v*` tag → 测试 + 构建 release/debug APK → 创建 GitHub Release
   - 可选签名:仓库 Secrets 配置 `SIGNING_KEYSTORE_BASE64`(jks 的 base64)、`SIGNING_STORE_PASSWORD`、`SIGNING_KEY_ALIAS`、`SIGNING_KEY_PASSWORD`,release 包自动签名;未配置则出未签名包
 
-- **发布 β / dev / 站点**(`.github/workflows/publish-ime.yml`,手动 `workflow_dispatch`)
+- **发布 Beta / dev / 站点**(`.github/workflows/publish-ime.yml`,手动 `workflow_dispatch`)
   按序调 `tools/release/gate.sh --beta` → `publish-beta.sh` → `publish-dev.sh`,
   再调用 `.github/workflows/deploy-site.yml` 构建站点并交给 Pages。站点也可以单独发
   (`deploy-site.yml` 自己能 dispatch,用于只改文案的时候)。
   - **为什么在 runner 上跑,不在本机**:开发机到 GitHub 的上传,单个请求持续约 20 秒
-    就被 408 掐断(实测 12MB 失败、2MB 通过)。β 与 dev 各 103,060,018 / 130,072,818
+    就被 408 掐断(实测 12MB 失败、2MB 通过)。Beta 与 dev 各 103,060,018 / 130,072,818
     字节,不是一个能切小的请求,git 也无法续传。
   - **为什么产物不进 git**:GitHub 对单个文件有 100.00MB 的服务端硬上限(`GH001`,
     与机器、带宽、协议都无关)。包的走法是 release 资产 → runner → Pages artifact。

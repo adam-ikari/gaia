@@ -5,7 +5,7 @@ category: decision
 status: active
 tags: [ime, voice, permission]
 created: "2026-10-24T14:31:03"
-updated: "2026-11-20T22:33:59"
+updated: "2026-12-11T09:59:17"
 ---
 
 <!-- compiled_truth -->
@@ -201,3 +201,9 @@ updated: "2026-11-20T22:33:59"
   summary: "确认 beta-e4b4f6b 长按空格语音闪退根因:SenseVoice 模型解压在 filesDir,但 OfflineRecognizer 构造传了 context.assets;sherpa-onnx 8.6.10 的 JNI 用绝对路径调 AAssetManager_open 失败后 SHERPA_ONNX_EXIT(-1),直接杀进程。改为传 null AssetManager 走 newFromFile。"
   source: "2026-11-20 Titan 2 真机报告 + SherpaLocalEngine.kt + sherpa-onnx file-utils.cc + 8.6.10 native strings"
   affects: [voice-input, SherpaLocalEngine.kt]
+
+- time: 2026-12-11T09:59:17
+  kind: evidence
+  summary: "2026-12-11 用户实测 Beta 版语音识别,效果不错。Beta 为全量包(含离线语音模型),此前的「语音不可用」出现在剥掉模型的调试包上。"
+  source: "用户 2026-12-11"
+  affects: [voice-input]

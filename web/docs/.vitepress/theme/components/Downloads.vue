@@ -55,9 +55,9 @@
  *
  * ## 站点上写 Beta版 / dev版
  *
- * 2026-10-23 用户要求不用希腊字母 β:页面上一律写 `Beta版` / `dev版`。
- * 装到手机上的应用名仍是 `盖亚输入法 β` / `盖亚输入法 dev`
- * (`app/src/{beta,dev}/res/values/strings.xml`)。
+ * 2026-10-23 用户要求不用希腊符号:页面上一律写 `Beta版` / `dev版`。
+ * 装到手机上的应用名是 `盖亚输入法 Beta` / `盖亚输入法 dev`
+ * (`app/src/{beta,dev}/res/values/strings.xml`,应用名 2026-12-11 起也写 Beta)。
  *
  * ## Beta版是主渠道
  *

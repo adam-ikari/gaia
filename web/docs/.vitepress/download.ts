@@ -3,7 +3,7 @@
  *
  * | 渠道 | 加速链接 | 站点直链(备用) | 装到手机上叫什么 |
  * | --- | --- | --- | --- |
- * | Beta版 | ghproxy → `beta-<hash>/app-beta-<hash>.apk` | `/media/gaia-beta.apk` | `盖亚输入法 β` |
+ * | Beta版 | ghproxy → `beta-<hash>/app-beta-<hash>.apk` | `/media/gaia-beta.apk` | `盖亚输入法 Beta` |
  * | dev版 | ghproxy → `dev-latest/app-dev-<hash>.apk` | `/media/gaia-dev.apk` | `盖亚输入法 dev` |
  *
  * 加速链接由构建期的 release 坐标拼出,指向**同一份 release 资产**;
@@ -17,9 +17,10 @@
  *
  * ## 页面上怎么称呼
  *
- * 2026-10-23 起站点写 `Beta版` / `dev版`,不用希腊字母 β(用户要求)。
- * 应用内的名字仍是 `盖亚输入法 β` / `盖亚输入法 dev`
- * (`app/src/{beta,dev}/res/values/strings.xml` 的 `app_name`)。
+ * 2026-10-23 起站点写 `Beta版` / `dev版`(用户要求:不用希腊符号,直接写 Beta)。
+ * 应用内的名字是 `盖亚输入法 Beta` / `盖亚输入法 dev`
+ * (`app/src/{beta,dev}/res/values/strings.xml` 的 `app_name`,
+ * 2026-12-11 起应用名也改成 Beta,不再用希腊字母)。
  *
  * 版本号显示的是 APK 里的 `versionName`(`0.7.11-beta.a2f69d8`),
  * 也是装完在设置页看到的那个字符串。

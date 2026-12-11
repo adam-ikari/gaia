@@ -5,7 +5,7 @@ category: decision
 status: active
 tags: [naming, voice, content]
 created: "2026-10-08T01:04:00"
-updated: "2026-10-23T12:53:30"
+updated: "2026-12-11T09:59:17"
 ---
 
 <!-- compiled_truth -->
@@ -65,3 +65,9 @@ updated: "2026-10-23T12:53:30"
   summary: "渠道名在站点上写「Beta版」「dev版」,不用希腊字母 β;应用内的名字仍是「盖亚输入法 β」「盖亚输入法 dev」"
   source: "2026-10-23 用户要求「用Beta版和dev版这样的文字 别用希腊字母」"
   affects: [site-voice, site-style, site-copy]
+
+- time: 2026-12-11T09:59:17
+  kind: decision
+  summary: "2026-12-11 用户:不用希腊符号 β,直接写 Beta 更易理解。应用名也从「盖亚输入法 β」改成「盖亚输入法 Beta」;站点、README、docs 一并改。字符盘里的希腊字母键不受影响。"
+  source: "用户 2026-12-11"
+  affects: [site-voice]

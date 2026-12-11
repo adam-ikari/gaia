@@ -24,7 +24,7 @@
 
 1. **Release 说 0.9.9，应用报 0.5.0。** Release 标题与资产名来自 tag，应用版本号来自
    `versionName`。不一致时用户从 Release 下到「0.9.9」、装完应用里写着 0.5.0 —— 不报错，只是骗人。
-   （站点从 2026-10-23 起只发 β 与 dev，不再显示正式版号。）
+   （站点从 2026-10-23 起只发 Beta 与 dev，不再显示正式版号。）
 2. **忘了加 `versionCode` ⇒ 装不上。** Android 要求升级时 `versionCode` **严格大于**已装版本，
    否则 PackageInstaller 拒装（`INSTALL_FAILED_VERSION_DOWNGRADE`）。站点是直接发 APK 文件
    （不走商店），所以这一步只在用户安装时才暴露 —— 那时人已经在用旧包了。
@@ -103,7 +103,7 @@ tools/release/publish-site.sh         # 构建站点 + 组装产物(交给 deplo
 ```
 
 **为什么那三步换机器**(2026-10-26。这一条的理由当天纠正过一次,记在这里是因为
-错过的那版本听起来同样有道理):一次发版要塞进 GitHub 的是 β 103,060,018 +
+错过的那版本听起来同样有道理):一次发版要塞进 GitHub 的是 Beta 103,060,018 +
 dev 130,072,818 字节,再加站点产物。
 
 - 开发机的单个 HTTP 请求持续 ~20 秒就被 408 掐断(实测 12MB 的 `git push` 在 20.5 秒整
@@ -137,7 +137,7 @@ git tag -a v0.5.2 -m "v0.5.2" && git push origin v0.5.2
 # 4. 等流水线：单测 → assembleRelease/Debug → GitHub Release
 ```
 
-正式版**不再同步到公开站点**(2026-10-23):站点只发测试版 β 与开发版 dev,
+正式版**不再同步到公开站点**(2026-10-23):站点只发测试版 Beta 与开发版 dev,
 各自走 `publish-beta.sh` / `publish-dev.sh`,再用 `publish-site.sh` 推产物。
 判据是**公开站点上那份与本地产物逐字节一致**。
 

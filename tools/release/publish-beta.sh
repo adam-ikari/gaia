@@ -41,7 +41,7 @@
 #   整个 release 都建不出来。
 # · **prerelease 标记必须在 if/else 之外,并回读确认**:2026-10-06 把它放进了
 #   「只在新建时跑」的分支 ⇒ 那个 release 一直没被标成 prerelease ⇒
-#   它 hijack 了 GitHub 的 latest。站点现在不消费 latest(只发 β/dev),
+#   它 hijack 了 GitHub 的 latest。站点现在不消费 latest(只发 Beta/dev),
 #   但 latest 仍是对外的发布状态 —— 测试版不该冒充它。
 # · **上传后回读远端资产清单**核对大小:命令返回了 ≠ 东西在;
 #   命令失败了 ≠ 东西不在(实测过上传返回非零而服务端其实存好了)。
