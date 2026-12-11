@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [release, ci, tooling]
 created: "2026-09-30T09:50:05"
-updated: "2026-10-30T11:06:39"
+updated: "2026-12-11T09:19:54"
 ---
 
 <!-- compiled_truth -->
@@ -537,4 +537,10 @@ v0.7.12 现在的完整状态:无 tag、无 release、无资产,只有 master �
 
 3. **`gh release upload <path>` 的资产名取自文件 basename**,`#label` 那套只改 label。我手搓重试脚本时直接传 app/build/outputs/apk/dev/app-dev.apk,远端就多了一个 name=app-dev.apk 的资产 —— 站点是按资产名的 hash 尾巴解析身份的,名字里没有 hash 就是**静默坏渠道**(publish-beta.sh 文件头写过这条,自己还是踩了)。这种行没完成时 state=starter,GET 也能列出 size(报的是声明长度),所以判据必须带 state==\"uploaded\"。已删。"
   source: "2026-10-30 首次在本仓跑站点部署 + 两条渠道上传"
+  affects: [release-flow]
+
+- time: 2026-12-11T09:19:54
+  kind: decision
+  summary: "2026-12-11 用户口径:beta = 经过测试、相对稳定的版本;dev = 开发过程中的版本;目前没有确定稳定的正式版。渠道语义因此是 beta(主下载,较稳)> dev(最新,不保证),release 只在真正稳定时才发,现在不发。"
+  source: "用户 2026-12-11 对版本的说明"
   affects: [release-flow]

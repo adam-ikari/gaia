@@ -133,6 +133,16 @@ class ImeController(
      */
     var voiceInputEnabled = false
 
+    /**
+     * 空闲回车是否当「发送」用(微信回车发送,设置开关默认关)。
+     *
+     * 只描述**当前输入框 + 开关**的结果,由 Service 在启动输入与设置变化时算好喂进来
+     * (见 [dev.hwkbd.ime.service.ImeService])—— 状态机不认 App 包名。
+     * 开着时空闲回车走 [ImeHost.sendEditorAction],Shift+回车仍是换行;
+     * 组词中回车照旧先上屏原字母,不发送。
+     */
+    var enterSendEnabled = false
+
     private var symDown = false
     private var symProducedKey = false
     private var ctrlDownAlone = false
@@ -651,10 +661,26 @@ class ImeController(
     }
 
     /**
+     * 用户主动切语言之后的通知(按应用记「上次语言」用,见 [dev.hwkbd.ime.ime.AppLanguages])。
+     *
+     * **只由 [cycleLanguage] 触发**:自动套用(字段类型默认、密码框、按应用恢复)
+     * 走的是 [setLanguage] 直调,不能进这个回调,否则「恢复出来的语言」会被记成
+     * 「用户的选择」,下次恢复就永远是它。
+     */
+    var onUserLanguageCycle: ((String) -> Unit)? = null
+
+    /**
      * 切到下一个语言(Shift+空格 / 状态行的语言项)。
      * 2026-09-29 用户定案:状态项**不可触摸**,切换只走物理按键 —— `Shift+Space`。
+     *
+     * 回调只在**真的切成功了**才发:密码框里 [setLanguage] 会拒绝切到安全语言之外,
+     * 那一次不该被记成用户的选择。
      */
-    fun cycleLanguage() = setLanguage(registry.nextLanguage(state.languageId))
+    fun cycleLanguage() {
+        val next = registry.nextLanguage(state.languageId)
+        setLanguage(next)
+        if (state.languageId == next) onUserLanguageCycle?.invoke(next)
+    }
 
     /**
      * 切到指定语言(密码框强制英文等场景)。**清掉全部状态**再切入,收尾再交给语言策略
@@ -1651,7 +1677,13 @@ class ImeController(
             // 数字框限定 0-9:空格吞掉(数字不需要空格,状态按钮也全隐藏)
             KeyEvent.KEYCODE_SPACE -> return if (digitsOnly) true else handleSpace()
             KeyEvent.KEYCODE_ENTER -> {
-                if (state.hasComposition) commitRaw() else host.sendKey(KeyEvent.KEYCODE_ENTER)
+                when {
+                    state.hasComposition -> commitRaw()
+                    // 微信回车发送:走动作键通路(裸回车在多行聊天框里只会换行)。
+                    // Shift+回车留作换行,否则开关一开就没有换行的办法了。
+                    enterSendEnabled && !shift -> host.sendEditorAction()
+                    else -> host.sendKey(KeyEvent.KEYCODE_ENTER, shift = shift)
+                }
                 consumeShiftOnce()
                 return true
             }

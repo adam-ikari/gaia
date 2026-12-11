@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import dev.hwkbd.ime.BuildConfig
 import dev.hwkbd.ime.ImeRuntime
 import dev.hwkbd.ime.R
+import dev.hwkbd.ime.ime.AppLanguages
 import dev.hwkbd.ime.ime.Haptics
 import dev.hwkbd.ime.ime.ImeController
 import dev.hwkbd.ime.ime.ImeHost
@@ -196,6 +197,22 @@ class ImeService : InputMethodService() {
 
     private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "dict-loader").apply { isDaemon = true } }
 
+    /**
+     * 当前输入框所属应用的包名,由 [onStartInput] 更新。
+     * 微信回车发送([PREF_ENTER_SEND_WECHAT])按它判定,见 [syncEnterSend]。
+     */
+    private var editorPackage: String? = null
+
+    /**
+     * 把「当前是不是微信 + 开关开没开」算进 [ImeController.enterSendEnabled]。
+     * 两个输入都要现读:换输入框(包名变)与改设置(开关变)走的是两条不同的回调。
+     */
+    private fun syncEnterSend() {
+        controller.enterSendEnabled =
+            editorPackage == WECHAT_PACKAGE &&
+                ImeRuntime.prefs.getBoolean(PREF_ENTER_SEND_WECHAT, false)
+    }
+
     private val host = object : ImeHost {
         override fun commitText(text: String) {
             val ic: InputConnection = currentInputConnection ?: return
@@ -216,6 +233,29 @@ class ImeService : InputMethodService() {
             if (shift) meta = meta or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
             ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0, meta))
             ic.sendKeyEvent(KeyEvent(t, t + 20, KeyEvent.ACTION_UP, code, 0, meta))
+        }
+
+        /**
+         * 回车发送(微信):把回车交给编辑框的「动作键」通路。
+         *
+         * `performEditorAction` 在 TextView 上依次落到
+         * `EditableInputConnection.performEditorAction` → `TextView.onEditorAction`
+         * → App 注册的 `OnEditorActionListener`,多行输入框也收得到;裸回车则先进
+         * TextView 的按键处理,多行时只换行(推断:微信聊天框是 IM 输入框的常见配法
+         * `textMultiLine|actionSend|flagNoEnterAction`,裸回车永远到不了发送逻辑)。
+         * 输入框声明了动作(SEARCH/DONE 等,如微信搜一搜)就按声明的来;
+         * 没声明(NONE/UNSPECIFIED)时补一个 SEND。
+         */
+        override fun sendEditorAction() {
+            val ic: InputConnection = currentInputConnection ?: return
+            val declared = (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
+            ic.performEditorAction(
+                if (declared == EditorInfo.IME_ACTION_NONE || declared == EditorInfo.IME_ACTION_UNSPECIFIED) {
+                    EditorInfo.IME_ACTION_SEND
+                } else {
+                    declared
+                }
+            )
         }
 
         override fun render() {
@@ -376,6 +416,10 @@ class ImeService : InputMethodService() {
             // 这一句只是兜底,防"动画压根没跑起来"(例如候选行不在屏上)时没人归位。
             mainHandler.postDelayed({ updateUi() }, FLY_SETTLE_MS)
         }
+        // 按应用记「上次语言」:只在用户主动切语言时写(见 ImeController.onUserLanguageCycle)。
+        controller.onUserLanguageCycle = { id ->
+            editorPackage?.let { AppLanguages.rememberLast(ImeRuntime.prefs, it, id) }
+        }
 
         renderPump.startIn(scope) // 按键路径的合并渲染(见 RenderPump)
         ImeRuntime.prefs.registerOnSharedPreferenceChangeListener(prefsListener)
@@ -498,6 +542,9 @@ class ImeService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        // 微信回车发送的 App 判定跟着输入框走(设置开关由 applyPrefs 同步)
+        editorPackage = attribute?.packageName
+        syncEnterSend()
         // **调出即初始态**(2026-10-12 用户「每次调出输入法需要恢复到初始状态」):
         // 层/大写/修饰内部态全部归零。必须走在 [setFieldKind] **之前** ——
         // 数字类聚焦锁 L2 是这里重新建立的,复位放在后面会把它连坐掉。
@@ -511,7 +558,8 @@ class ImeService : InputMethodService() {
         // **输入类型决定上下文**:网址/邮件框换 L4 键位套,数字类聚焦即锁数字层
         controller.setFieldKind(FieldKind.from(attribute?.inputType ?: InputType.TYPE_NULL))
         // 密码框置安全标志:框内禁止切语言(只能英文),见 ImeState.secure
-        controller.state.secure = isPasswordField(attribute)
+        val password = isPasswordField(attribute)
+        controller.state.secure = password
         l4PanelSig = null // 键位套变了,下次渲染重建 L4 面板
         composing = ""
         // 每次开始输入都重新判定:换一个输入框,App 是否就地渲染组词区可能不同
@@ -520,11 +568,13 @@ class ImeService : InputMethodService() {
         appRendersComposing = false
         bubbleAllowed = false
         controller.resetForNewInput()
-        // 密码框强制英文态,避免拼音组词混入密码显示
-        if (isPasswordField(attribute) &&
-            controller.state.languageId != controller.registry.secureLanguageId
-        ) {
-            controller.setLanguage(controller.registry.secureLanguageId)
+        // 语言优先级(2026-12-11 用户定案):密码框 > 输入框类型默认 > 按应用 > 保持当前。
+        // 前两档在按应用之上,因为字段类型比应用更具体(微信里的邮箱框仍默认英文)。
+        if (password) {
+            // 密码框强制英文态,避免拼音组词混入密码显示
+            if (controller.state.languageId != controller.registry.secureLanguageId) {
+                controller.setLanguage(controller.registry.secureLanguageId)
+            }
         } else {
             // 输入框类型自带的默认语言(目前只有邮箱 = 英文,2026-09-29 定案)。
             //
@@ -533,10 +583,24 @@ class ImeService : InputMethodService() {
             // 于是用户在邮箱框里手动切中文、离开再回来,语言停在中文;现在有默认
             // 语言的框每次聚焦都回归默认。**没有默认语言的框才是"语言不变"**
             // (defaultLanguageId = null ⇒ 不走这条,保持用户当前语言)。
-            controller.registry.fieldProfile(controller.state.fieldKind)
-                .defaultLanguageId?.let { want ->
-                    if (controller.state.languageId != want) controller.setLanguage(want)
+            val fieldDefault = controller.registry.fieldProfile(controller.state.fieldKind)
+                .defaultLanguageId
+            if (fieldDefault != null) {
+                if (controller.state.languageId != fieldDefault) controller.setLanguage(fieldDefault)
+            } else {
+                // 按应用记忆(设置项「按应用记忆语言」,见 [AppLanguages]):
+                // 默认恢复该应用上次语言,配置值只在没有记录时兜底。
+                editorPackage?.let { pkg ->
+                    val prefs = ImeRuntime.prefs
+                    AppLanguages.resolve(
+                        AppLanguages.mode(prefs),
+                        AppLanguages.configured(prefs, pkg),
+                        AppLanguages.last(prefs, pkg),
+                    )?.let { want ->
+                        if (controller.state.languageId != want) controller.setLanguage(want)
+                    }
                 }
+            }
         }
     }
 
@@ -1167,6 +1231,8 @@ class ImeService : InputMethodService() {
         // 开关一关就立刻停掉正在收音的那次。
         controller.voiceInputEnabled = p.getBoolean(PREF_VOICE_INPUT, false)
         voiceInput.applySettings(controller.voiceInputEnabled)
+        // 微信回车发送(默认关):只在微信里把空闲回车改成发送动作,见 syncEnterSend
+        syncEnterSend()
         // 震动反馈总开关:关掉后锁定/翻页/飞字四处全部静默,状态机判定不受影响
         haptics?.enabled = p.getBoolean(PREF_HAPTIC, true)
         // 按键与滑动之间的门:按住键期间一律不接手势,抬手后再挡 blockMs 那么久
@@ -1606,6 +1672,16 @@ class ImeService : InputMethodService() {
         const val PREF_SWIPE_PAGE = "swipe_page"
         const val PREF_LONGPRESS_L2 = "longpress_l2"
         const val PREF_VOICE_INPUT = "voice_input"
+
+        /**
+         * 微信回车发送(默认关):微信里空闲回车走「发送动作键」而不是换行
+         * (Shift+回车仍换行)。判定见 [syncEnterSend],发送通路见
+         * [dev.hwkbd.ime.ime.ImeHost.sendEditorAction]。
+         */
+        const val PREF_ENTER_SEND_WECHAT = "enter_send_wechat"
+
+        /** 微信主包名(回车发送只对它有动作;别的 App 回车保持原样)。 */
+        private const val WECHAT_PACKAGE = "com.tencent.mm"
         const val PREF_FLY_THRESHOLD = "fly_threshold"
 
         /** 左右滑翻页所需距离(2026-10-02 用户「左右滑动阈值需要可调节性」)。值是档位名。 */

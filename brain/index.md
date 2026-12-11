@@ -1,11 +1,12 @@
 # Brain Index
 
-_Auto-generated. Last updated 2026-11-26T06:55:35.076Z._
+_Auto-generated. Last updated 2026-12-11T01:19:54.559Z._
 
 - [apk-review-2026-11-25](pages/apk-review-2026-11-25.md) — category: reference | tags: [apk, review, security] | 评审 27 条已于 2026-11-25 全部修复，提交 `80d6754`。
 - [branch-and-gate-model](pages/branch-and-gate-model.md) — category: decision | tags: [release, ci, tooling, workflow] | ## 本仓库的分支保护不可用,所以规范必须自己说明边界
 - [chinese-ime-lm-survey](pages/chinese-ime-lm-survey.md) — category: reference | tags: [survey, license, eval] | - **它是什么**:`metasequoiaime/chinese-ime-lm`(Rust,仓库 GPL-3.0,2025-11 建,869 stars),面向中文输入法的语言模型工程,配套输入法是 MSIME。
 - [clipboard-panel](pages/clipboard-panel.md) — category: decision | tags: [ime, clipboard, l6, ui] | ## 剪贴板历史面板(2026-10-16 定案,2026-10-17 补读取防御)
+- [compose-shell-migration](pages/compose-shell-migration.md) — category: decision | tags: [ui, compose, settings, probe, playground] | 范围修正（2026-12-02）：设置页与探测页用 Compose + Material 3；实验场**回退到原 XML/View 实现**，不迁 Compose。
 - [e2e-capture](pages/e2e-capture.md) — category: project | tags: [e2e, ci, emulator, media, capture] | ## 当前状态(2026-10-03,v0.7.0)
 - [fly-zone-basis](pages/fly-zone-basis.md) — category: decision | tags: [gesture, layout, ux] | 上滑选字有**两条起手路径**，它们各自把横向空间五等分，而**基准不是同一个量**：
 - [gesture-animation-ownership](pages/gesture-animation-ownership.md) — category: decision | tags: [animation, gesture, candidate-bar, correctness] | # 一句话
@@ -18,6 +19,7 @@ _Auto-generated. Last updated 2026-11-26T06:55:35.076Z._
 - [open-source-licensing](pages/open-source-licensing.md) — category: decision | tags: [license, open-source, gpl, distribution] | 盖亚输入法(Gaia)以 **GPL-3.0-only** 提供(`Copyright (c) 2026 adam-ikari`),源码仓
 - [paging-feel](pages/paging-feel.md) — category: decision | tags: [gesture, animation, paging] | ---
 - [pending-todos](pages/pending-todos.md) — category: project | tags: [todo, backlog] | ok
+- [per-app-language](pages/per-app-language.md) — category: decision | tags: [ime, language, settings, per-app] | ## 决定
 - [pinyin-dict-strategy](pages/pinyin-dict-strategy.md) — category: decision | tags: [pinyin, dict] | 自带"中等词库"，并提供导入通道扩容（用户已确认该路线）。
 - [project-licensing](pages/project-licensing.md) — category: decision | status: archived | tags: [license, proprietary, distribution] | 盖亚输入法(Gaia)以 **GPL-3.0-only** 提供(`Copyright (c) 2026 adam-ikari`),源码仓
 - [reference-cocoime](pages/reference-cocoime.md) — category: reference | tags: [ime, reference, cocoime] | 「可可拼音输入法」（COCOZQ，`com.cocozq.inputmethod.pinyin`）是本项目的模仿对象：基于早期 Android `LatinIME`，服务黑莓 Priv/KEYone/KEY2、Unihertz Titan 系列、Titan 2、Minimal P
@@ -38,4 +40,5 @@ _Auto-generated. Last updated 2026-11-26T06:55:35.076Z._
 - [tt2-hardware-constraints](pages/tt2-hardware-constraints.md) — category: project | tags: [titan2, hardware, gesture] | Titan 2（Android 15）的物理键盘既是输入设备也是一块电容触摸面，但**输入法拿不到它的触摸轨迹**，因此一切依赖"键盘滑动"的交互都必须换成系统事件或屏幕手势。
 - [unverified-as-fact](pages/unverified-as-fact.md) — category: decision | tags: [lessons, method, verification, e2e] | 2026-10-08 真机首日(Titan 2):测出来的和推断出来的混在一起写成结论,于是**当时自认为已经知道**的东西全是错的 —— 但它们错得很有说服力,因为每一条都能自圆其说。
 - [voice-input](pages/voice-input.md) — category: decision | tags: [ime, voice, permission] | 语音输入**只有一条路径:本机离线识别**,不依赖系统 `SpeechRecognizer`(它默认落到 Google 语音服务),也不再有任何云端引擎(2026-10-24 移除,见时间线 reversal)。
+- [wechat-enter-send](pages/wechat-enter-send.md) — category: decision | tags: [ime, enter, wechat, settings] | ## 决定
 - [windows-native-build](pages/windows-native-build.md) — category: project | tags: [librime, windows, cmake, ndk, toolchain, build] | ## ????

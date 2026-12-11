@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [todo, backlog]
 created: "2026-10-12T16:55:18"
-updated: "2026-10-20T11:11:01"
+updated: "2026-12-11T09:15:46"
 ---
 
 <!-- compiled_truth -->
@@ -237,4 +237,10 @@ ok
   kind: decision
   summary: "真机验证清单:锁定 Sym 空格用例扩到三条(含锁定后按住 Sym 仍开关、松手不解锁),物理键仍待手验"
   source: "2026-10-20 代码评审"
+  affects: [pending-todos]
+
+- time: 2026-12-11T09:15:46
+  kind: note
+  summary: "2026-12-11 真机全套 E2E(最新 debug 包,TTANCN2100002663,14 PASS / 2 FAIL / 3 PENDING):consume-partial 红是因为槽 0「拟好」整串覆盖 nihao(consumed=0),场景自己注释了依赖词库与词频会漂;display-vs-commit 只红在「候选栏 1436px ≠ 屏宽 1440px」,而设备刻意配置了 sw=640dp(wm size 1436x1440 + density 359),该断言按物理宽度比较,与这组配置天然冲突。crash 计数的增量全部来自 GMS 与 uiautomator 自身的系统崩溃,非本应用。"
+  source: "tools/aitest harness.mjs 逐场景运行"
   affects: [pending-todos]

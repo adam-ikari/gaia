@@ -38,6 +38,9 @@ class ImeControllerTest {
         var voiceStops = 0
         var voiceCancels = 0
 
+        /** 回车发送动作被触发的次数(验 Enter 走哪条通路)。 */
+        var editorActions = 0
+
         /** 让测试模拟「没有权限 / 没有识别服务」:startVoiceInput 返回 false。 */
         var voiceStartOk = true
 
@@ -48,6 +51,8 @@ class ImeControllerTest {
         override fun sendKey(code: Int, ctrl: Boolean, shift: Boolean) {
             keys += "$code/$ctrl/$shift"
         }
+
+        override fun sendEditorAction() { editorActions++ }
 
         override fun render() { renders++ }
 
@@ -204,6 +209,67 @@ class ImeControllerTest {
         r.key(KeyEvent.KEYCODE_ENTER)
         assertEquals(listOf("nihao"), r.h.commits)
         assertEquals("", r.c.state.raw)
+    }
+
+    @Test
+    fun `回车发送开时空闲回车走发送动作`() {
+        val r = rig()
+        r.c.enterSendEnabled = true
+        r.key(KeyEvent.KEYCODE_ENTER)
+        assertEquals(1, r.h.editorActions)
+        assertTrue(r.h.keys.isEmpty())
+    }
+
+    @Test
+    fun `回车发送关时空闲回车仍透传回车`() {
+        val r = rig()
+        r.key(KeyEvent.KEYCODE_ENTER)
+        assertEquals(0, r.h.editorActions)
+        assertEquals(listOf("${KeyEvent.KEYCODE_ENTER}/false/false"), r.h.keys)
+    }
+
+    @Test
+    fun `回车发送开时 Shift 加回车仍是换行`() {
+        val r = rig()
+        r.c.enterSendEnabled = true
+        r.key(KeyEvent.KEYCODE_ENTER, shift = true)
+        assertEquals(0, r.h.editorActions)
+        assertEquals(listOf("${KeyEvent.KEYCODE_ENTER}/false/true"), r.h.keys)
+    }
+
+    @Test
+    fun `组词中回车先上屏原字母不发送`() {
+        val r = rig()
+        r.c.enterSendEnabled = true
+        r.type("nihao")
+        r.key(KeyEvent.KEYCODE_ENTER)
+        assertEquals(listOf("nihao"), r.h.commits)
+        assertEquals(0, r.h.editorActions)
+    }
+
+    @Test
+    fun `用户切语言回调带新语言 id 且自动套用不触发`() {
+        val r = rig()
+        r.c.state.languageId = "en"
+        val seen = mutableListOf<String>()
+        r.c.onUserLanguageCycle = { seen += it }
+        r.c.cycleLanguage()
+        assertEquals(listOf("zh"), seen)
+        // setLanguage 直调(字段默认、密码框、按应用恢复走这条路)不算用户选择
+        r.c.setLanguage("en")
+        assertEquals(listOf("zh"), seen)
+    }
+
+    @Test
+    fun `密码框里被拒绝的切语言不发回调`() {
+        val r = rig()
+        r.c.state.secure = true
+        r.c.state.languageId = "en"
+        val seen = mutableListOf<String>()
+        r.c.onUserLanguageCycle = { seen += it }
+        r.c.cycleLanguage() // en → zh,被 secure 守卫拒绝
+        assertEquals("en", r.c.state.languageId)
+        assertEquals(emptyList<String>(), seen)
     }
 
     @Test

@@ -5,7 +5,7 @@ category: project
 status: active
 tags: [e2e, ci, emulator, media, capture]
 created: "2026-10-01T05:09:58"
-updated: "2026-10-12T09:38:20"
+updated: "2026-12-01T09:48:36"
 ---
 
 <!-- compiled_truth -->
@@ -264,4 +264,46 @@ FATAL | Not enough space to create userdata partition.
   kind: decision
   summary: "2026-10-12:screencap display-id 闭环 —— 写死挂模拟器、去掉静默采表盘(Titan 双屏),改成动态解析 displayId=0 + PNG magic 强制校验"
   source: "2026-10-12 真机全量回归(16/16)+ 截图复核发现四张判卷图全是副屏表盘"
+  affects: [e2e-capture]
+
+- time: 2026-11-27T12:26:15
+  kind: decision
+  summary: "测试分层确定:脚本化 E2E 在 CI 模拟器执行;真机只做真实操作验证,不用注入按键代替手感结论。"
+  source: "2026-11-27 用户明确要求"
+  affects: [e2e-capture]
+
+- time: 2026-11-27T13:04:28
+  kind: evidence
+  summary: "2026-11-27 CI 全量 19 场景在共同前置失败:采图先跑并停在设置/许可页后,harness 启动实验场没有前台;关闭采图的 compose-space 对照全部断言 PASS。修复为 CI 先跑回归场景再采图。"
+  source: GitHub Actions runs 45939754716 / 45941997272
+  affects: [e2e-capture]
+
+- time: 2026-11-27T13:24:08
+  kind: evidence
+  summary: "2026-11-27 compose-space 全部断言 PASS 但 harness 退出 1:takeLog/probeIme 的 logcat -c 清掉 crash 缓冲区,测试后计数归零,负增量 != 0 触发失败;改为只清 main/system/events,保留 crash。"
+  source: GitHub Actions run 45943522301
+  affects: [e2e-capture]
+
+- time: 2026-11-27T13:46:34
+  kind: evidence
+  summary: "2026-11-27 诊断确认 compose-space PASS 后退出 1 的实际值 before=3 after=0 delta=-3;除 harness 外,scenarios.mjs 还有 13 处 logcat -c,已全部改为只清 main/system/events。"
+  source: GitHub Actions run 45946937098
+  affects: [e2e-capture]
+
+- time: 2026-11-27T13:54:43
+  kind: evidence
+  summary: "2026-11-27 修复全部 logcat 清空点后,compose-space 在 CI PASS 且正常退出:crash before=3 after=3 delta=0;全量 19 场景转 CI 验证。"
+  source: GitHub Actions run 45947731415
+  affects: [e2e-capture]
+
+- time: 2026-11-27T14:28:53
+  kind: evidence
+  summary: "2026-11-27 CI 全量 19 场景:14 个确定性断言场景通过,candidate-center/layer-chips/l5-panel 无 API Key 仅待视觉判卷,page-interrupt-live 与 consume-partial 在 AVD 稳定失败(独立复跑同样失败);对应 CandidateBarPageDragTest/PageSettleTest/SpringForcesTest/ImeControllerTest/PinyinConsumptionTest 单元测试全部通过。"
+  source: "GitHub Actions run 45948474259 / 45950924539;本地 Gradle 定向单测"
+  affects: [e2e-capture]
+
+- time: 2026-12-01T09:48:36
+  kind: decision
+  summary: "2026-12-01 用户确认真机功能没有回退;page-interrupt-live 与 consume-partial 的 CI 失败按 AVD 假阴性处理,不作为产品缺陷。真机部分消费已由日志确认 consumed=2/剩余 rawLen=3/候选 n=45。"
+  source: "用户真机结论"
   affects: [e2e-capture]

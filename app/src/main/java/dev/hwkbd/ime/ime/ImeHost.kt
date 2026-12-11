@@ -10,6 +10,14 @@ interface ImeHost {
     /** 向目标应用转发原始按键(删除、方向键、Ctrl 组合、回车等)。 */
     fun sendKey(code: Int, ctrl: Boolean = false, shift: Boolean = false)
 
+    /**
+     * 触发当前输入框的「动作键」(微信回车发送,见 [ImeController.enterSendEnabled])。
+     *
+     * 与 [sendKey] 的区别在通路:`performEditorAction` 直接送到 App 的
+     * `OnEditorActionListener`(多行输入框也收得到),而裸回车在多行框里只会换行。
+     */
+    fun sendEditorAction()
+
     /** 状态有变,刷新 UI 与组词区。 */
     fun render()
 

@@ -606,8 +606,17 @@ android {
 
     buildFeatures {
         viewBinding = true
+        // 设置页 / 实验场 / 探测页用 Compose。输入法窗口仍是自绘 View,不走这里
+        // (理由见 brain/stack.md:像素级手势控制 + IME 进程要轻)。
+        compose = true
         // EXPECTED_SIGNER 用 buildConfigField 注入,所以要开 BuildConfig
         buildConfig = true
+    }
+
+    composeOptions {
+        // Kotlin 1.9.24 对应的最后一版 compiler。升 Kotlin 会牵动整个输入法模块,
+        // 这次只迁三个普通 Activity,不把那条风险带进来。
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
 
     androidResources {
@@ -705,7 +714,18 @@ android.sourceSets.getByName("main").assets.srcDir(
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    // 仍保留:ImeApp 用 PreferenceManager 拿默认 SharedPreferences。
+    // 只退役 PreferenceFragment 这层 UI,不动存储入口。
     implementation("androidx.preference:preference:1.2.1")
+
+    // 三个外壳页面(设置/实验场/探测)的现代 UI 栈:Compose + Material 3。
+    // BOM 锁 2024.02.00(Compose 1.6.0):与 Kotlin 1.9.24 + compiler 1.5.14 同一代,
+    // 且已包含 testTagsAsResourceId 所需的 ui 1.6.0。输入法窗口不依赖这些。
+    val composeBom = platform("androidx.compose:compose-bom:2024.02.00")
+    implementation(composeBom)
+    implementation("androidx.activity:activity-compose:1.8.2")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
     // 协程:目前只有 ui.RenderPump 在用(按键路径的渲染合并,见 dev.hwkbd.ime.ui.RenderPump)——
     // 主线程上 yield 一帧,再把这一轮里多次 render() 合成一次重绘。
     // 版本锁 1.9.0(运行与 test 必须同版本)。体积:coroutines-android 自身几 KB,

@@ -18,6 +18,18 @@
         <item>moss</item>
         <item>orange</item>
     </string-array>
+    <!-- 按应用记忆语言(见 ime/AppLanguages.kt 的 AppLanguageMode)。顺序与 values 一一对应:
+         恢复上次语言是默认档,排第一并标出来。-->
+    <string-array name="app_lang_mode_entries">
+        <item>恢复上次语言(默认)</item>
+        <item>每次套用默认语言</item>
+        <item>关闭(不按应用记忆)</item>
+    </string-array>
+    <string-array name="app_lang_mode_values">
+        <item>last</item>
+        <item>default</item>
+        <item>off</item>
+    </string-array>
     <string-array name="fly_threshold_entries">
         <item>灵敏(轻滑即触发)</item>
         <item>标准(默认)</item>

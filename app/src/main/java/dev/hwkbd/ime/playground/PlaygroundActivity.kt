@@ -15,6 +15,21 @@ import java.io.InputStreamReader
 /**
  * 实验场:一个干净的输入框,专门用来试拼音/飞字/层切换/快捷键,
  * 下方可查看本输入法的运行日志(词库加载、飞字事件),方便真机反馈问题。
+ *
+ * ## 为什么这里仍是 XML/View,没有跟设置页一起迁 Compose(2026-12-02 真机验证推翻)
+ *
+ * 2026-12-01 曾把外壳换成 Compose、九个 EditText 通过 `AndroidViewBinding` 嵌进去。
+ * 编译、单测、安装都过,但真机 `tools/aitest` 直接失效:
+ *
+ * - `dumpsys activity top -h` 里九个 EditText 都在、id 也对;
+ * - **`uiautomator dump` 里一个都看不到**(它们被 ComposeView 的 accessibility 树吞掉);
+ * - `dumpsys input_method` 的 `mServedView` 只到 `DecorView[PlaygroundActivity]`,
+ *   不再是 `et_playground` —— `harness.focusMainField` 的首要判据永远失败;
+ * - 主输入框 bounds 还从 y≈354 挪到 y≈102,写死的 tap(700,400) 也落空。
+ *
+ * E2E 的定位契约(`mServedView=.*et_playground` + `uiautomator resource-id`)要求这九个框
+ * 是**顶层 View 体系里的真实 EditText**,不是 Compose 里的 interop View。于是整页回退到
+ * View 实现。设置页/探测页没有这个契约,仍用 Compose。
  */
 class PlaygroundActivity : AppCompatActivity() {
 
