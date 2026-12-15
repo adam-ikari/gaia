@@ -133,16 +133,6 @@ class ImeController(
      */
     var voiceInputEnabled = false
 
-    /**
-     * 空闲回车是否当「发送」用(微信回车发送,设置开关默认关)。
-     *
-     * 只描述**当前输入框 + 开关**的结果,由 Service 在启动输入与设置变化时算好喂进来
-     * (见 [dev.hwkbd.ime.service.ImeService])—— 状态机不认 App 包名。
-     * 开着时空闲回车走 [ImeHost.sendEditorAction],Shift+回车仍是换行;
-     * 组词中回车照旧先上屏原字母,不发送。
-     */
-    var enterSendEnabled = false
-
     private var symDown = false
     private var symProducedKey = false
     private var ctrlDownAlone = false
@@ -1677,13 +1667,7 @@ class ImeController(
             // 数字框限定 0-9:空格吞掉(数字不需要空格,状态按钮也全隐藏)
             KeyEvent.KEYCODE_SPACE -> return if (digitsOnly) true else handleSpace()
             KeyEvent.KEYCODE_ENTER -> {
-                when {
-                    state.hasComposition -> commitRaw()
-                    // 微信回车发送:走动作键通路(裸回车在多行聊天框里只会换行)。
-                    // Shift+回车留作换行,否则开关一开就没有换行的办法了。
-                    enterSendEnabled && !shift -> host.sendEditorAction()
-                    else -> host.sendKey(KeyEvent.KEYCODE_ENTER, shift = shift)
-                }
+                if (state.hasComposition) commitRaw() else host.sendKey(KeyEvent.KEYCODE_ENTER)
                 consumeShiftOnce()
                 return true
             }

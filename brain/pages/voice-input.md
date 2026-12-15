@@ -5,7 +5,7 @@ category: decision
 status: active
 tags: [ime, voice, permission]
 created: "2026-10-24T14:31:03"
-updated: "2026-12-11T09:59:17"
+updated: "2026-12-15T09:54:36"
 ---
 
 <!-- compiled_truth -->
@@ -206,4 +206,16 @@ updated: "2026-12-11T09:59:17"
   kind: evidence
   summary: "2026-12-11 用户实测 Beta 版语音识别,效果不错。Beta 为全量包(含离线语音模型),此前的「语音不可用」出现在剥掉模型的调试包上。"
   source: "用户 2026-12-11"
+  affects: [voice-input]
+
+- time: 2026-12-14T18:12:37
+  kind: evidence
+  summary: "2026-12-14 真机 TTANCN2100002663 定位「语音输入无效」:RECORD_AUDIO 运行时权限为 granted=false(卸载重装会重置),且 appop RECORD_AUDIO=ignore(系统麦克风开关)。修正后 AudioRecord 以 16kHz/单声道/PCM16/VOICE_RECOGNITION 成功启动(长按开始、松手停止),说明模型已加载。失败无感的原因是错误 toast 被系统抑制(Suppressing toast ... by user request)。"
+  source: "adb dumpsys package/appops + logcat AudioRecord"
+  affects: [voice-input]
+
+- time: 2026-12-15T09:54:36
+  kind: evidence
+  summary: "2026-12-15 用户在真机实测语音输入,效果很好。此前 2026-12-14 的权限修复(运行时权限 + appop allow)是根因修复。"
+  source: "用户真机实测"
   affects: [voice-input]

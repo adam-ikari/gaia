@@ -98,12 +98,6 @@ object SettingsSpec {
                     default = false,
                 ),
                 SwitchSetting(
-                    key = ImeService.PREF_ENTER_SEND_WECHAT,
-                    titleRes = R.string.pref_enter_send_wechat,
-                    summaryRes = R.string.pref_enter_send_wechat_desc,
-                    default = false,
-                ),
-                SwitchSetting(
                     key = ImeService.PREF_SWIPE_PAGE,
                     titleRes = R.string.pref_swipe_page,
                     default = true,

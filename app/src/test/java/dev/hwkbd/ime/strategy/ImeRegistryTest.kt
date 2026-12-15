@@ -29,7 +29,6 @@ class ImeRegistryTest {
         }
 
         override fun sendKey(code: Int, ctrl: Boolean, shift: Boolean) {}
-        override fun sendEditorAction() {}
         override fun render() {}
 
         // 长按相关(ImeController 的通用收尾会问 host):本类不验长按,空实现即可

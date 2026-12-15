@@ -2,10 +2,10 @@
 id: wechat-enter-send
 title: "微信回车发送:动作键通路 + 默认关的开关"
 category: decision
-status: active
+status: archived
 tags: [ime, enter, wechat, settings]
 created: "2026-12-08T18:11:47"
-updated: "2026-12-08T18:12:00"
+updated: "2026-12-14T18:12:37"
 ---
 
 <!-- compiled_truth -->
@@ -47,4 +47,10 @@ updated: "2026-12-08T18:12:00"
   kind: decision
   summary: "微信回车发送:IME 侧用 performEditorAction,开关默认关,Shift+回车换行"
   source: brain update-truth
+  affects: [wechat-enter-send]
+
+- time: 2026-12-14T18:12:37
+  kind: reversal
+  summary: "2026-12-14 用户:「微信回车发送不需要输入法做什么工作」,删除该功能:enter_send_wechat 开关、enterSendEnabled、ImeHost.sendEditorAction、ImeService.syncEnterSend 与相关测试一并移除。微信自己在设置里就能回车发送。"
+  source: brain archive-page
   affects: [wechat-enter-send]
